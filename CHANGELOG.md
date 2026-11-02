@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 · 2026-11-02
+
+- The spec's challenge round can test a design against the repo's own architecture or a principle the user names, as well as the `knowledge-*` lenses. It takes the opposing side and stays on a point until the answer is clear.
+- A recommended answer in the spec interview now says so when confidence in it is low.
+
 ## 1.1.0 · 2026-10-27
 
 - After the final gate, the wrap runs without questions and reports what it moved. It asks only when a cycle pin could be for the repo or for this cycle, or when a new general line would contradict an existing one.
