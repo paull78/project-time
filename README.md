@@ -5,12 +5,12 @@
   </picture>
 </p>
 
-> project-time is a workflow for AI coding agents. It takes a new project or
-> a single feature through spec, plan, build and wrap, stops at gates for your
-> approval, and keeps a memory of decisions, discoveries and pivots in your
-> repo. After a context reset, or a switch from Claude Code to Codex, type
-> `/project-time` (`$project-time` in Codex) and the work picks up where it
-> stopped.
+> project-time is a spec-driven development workflow for AI coding agents.
+> It takes a new project or a single feature through spec, plan, build and
+> wrap, stops at gates for your approval, and keeps a memory of decisions,
+> discoveries and pivots in your repo. After a context reset, or a switch from
+> Claude Code to Codex, type `/project-time` (`$project-time` in Codex) and
+> the work picks up where it stopped.
 
 [![Release](https://img.shields.io/github/v/release/paull78/project-time)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
