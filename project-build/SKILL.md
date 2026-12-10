@@ -38,7 +38,7 @@ Run step after step through the current milestone and stop at its gate, or earli
 1. **Start.** Mark the step `[~]` and set `Current: step NN (in progress). Last stop: starting.` Save it before touching code.
 2. **Read** the step file and the memory area files it relates to.
 3. **Tests first.** Write the tests the step lists. Run them and see them fail for the expected reason. Implement until they pass. Refactor with the tests green. A step with a declared exception skips this and relies on its verify command. If a listed test passes before any implementation, don't skip past it: make sure it can fail (stage the implementation, or briefly break the code path) and record a `discovery` entry saying which tests were born green and why.
-4. **Verify.** Run the step's verify command and quote its last few lines verbatim in your message, in a code block: a tool call alone isn't showing it. Then run each non-`manual:` line under Done when. Never report "should pass".
+4. **Verify.** Run the step's verify command and quote its last few lines verbatim in your message, in a code block: a tool call alone isn't showing it. Then run each non-`manual:` line under Done when. Never report "should pass". If the repo has static checks the gate will run (types, lint, dependency rules), run them here too. Judge every check by its exit code, not by a filtered copy of its output, and commit in a separate command once you have read the result.
 5. **Memory checkpoint.** Was anything decided, discovered, pivoted or pinned during this step, or did an issue come up? Write each as an entry. Then always tell the user in one line: `Memory: nothing new`, or `Memory: <id> (<type>) <gist>; ...`.
 6. **Finish.** Mark `[x]`, advance `Current:` to the next step in INDEX order whose needs are done, or to `gate M<n> (pending)` if this was the milestone's last step, or to `wrap` if it was the plan's last step, and commit code, plan and memory together as `<slug> step NN: <name> (<AC ids>)`.
 
@@ -49,9 +49,9 @@ When pausing mid-step, or after a milestone inside a long step, update Last stop
 At the end of each milestone except the last one. Call it the Milestone N gate.
 
 1. Run the full test command from the INDEX header and quote its summary lines verbatim.
-2. Check each acceptance criterion this milestone covers against the running code, with an input that would fail if the criterion were broken. Show the command and its output for each one, or name the test that covers it.
+2. Check each acceptance criterion this milestone covers against the running code, with an input that would fail if the criterion were broken. Show the command and its output for each one, or name the test that covers it. Where there is something to run (an app, a command, a file people read), use what the milestone built the way a user would and look at the result yourself: read the screenshot, open the file. A value that reads back different from what was entered is a bug. Before a run that writes data, back up the user's real data and check which server and data each tool connects to.
 3. List every `manual:` item from the milestone's steps for the user to check.
-4. **Memory sweep.** Anything decided or learned since the last gate that isn't recorded? An index getting long, or an area file past about 200 lines? Split it and update the index.
+4. **Memory sweep.** Anything decided or learned since the last gate that isn't recorded? Is `issues.md` up to date, with fixed issues marked? An index getting long, or an area file past about 200 lines? Split it and update the index.
 5. Recap in a few bullets: what works now, deviations from the plan, memory entries added, the memory sweep result (even "nothing unrecorded"), open issues.
 6. Wait for the user's go-ahead. On approval, mark the milestone `✅ gate passed <YYYY-MM-DD>`, advance `Current:` to the next milestone's first step, and commit as `<slug>: gate M<n> passed`.
 
@@ -78,6 +78,7 @@ You are implementing one step of a plan, alone, in your own git worktree.
 Context: <memory entries this step relates to>. Other steps running in parallel touch <their Files touched>; don't edit those files. Keep scratch files inside the worktree.
 
 Rules:
+- Your worktree must start from <cycle branch> at <sha>, not from the default branch: if `git rev-parse HEAD` differs, run `git reset --hard <sha>` before anything else.
 - Do not create or modify anything under docs/. Report instead.
 - Tests first: write the listed tests, run them and see them fail, implement until they pass, refactor. If the step declares an exception, rely on its verify command. If a listed test passes before any implementation, make sure it can fail and report it as a memory candidate.
 - Run the verify command and keep its real output.

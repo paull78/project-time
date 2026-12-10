@@ -17,6 +17,8 @@ Follow the conventions in the project-time block of `AGENTS.md`. Read that block
 
 The spec, the two memory indexes (project, cycle) and the area files relevant to the work at both levels, and the codebase layout. If `plan/INDEX.md` exists as a draft, resume from it.
 
+When the work touches more code than one read can hold, map it first, with parallel read-only sub-agents if your agent has them, and settle the contract the steps will share (names, command shapes, units) before drafting them. A step that builds on an earlier one says what it expects to find there.
+
 ## 2. Milestone outline
 
 Propose milestones as **vertical slices**: each ends with something working and testable end to end, never "the backend layer". The first milestone is a walking skeleton, the thinnest path through the whole system. For each milestone give its name, what works at its end, the acceptance criteria it covers, and its steps in one line each.

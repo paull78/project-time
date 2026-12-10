@@ -18,7 +18,7 @@ Track progress in the plan INDEX `Current:`: `wrap: gate passed`, `wrap: recap w
 1. **Bring the branch up to date**, for a cycle on a branch other than the default one: consolidation must merge into the latest project memory. Ask the user whether to rebase onto the default branch or merge it in. Recommend merge if the branch has been pushed.
 2. Run the full test command from the plan INDEX and show the result.
 3. Check every acceptance criterion in the spec against the running code, struck-through ones excluded. List any that fail.
-4. List every `manual:` item not already confirmed at a milestone gate.
+4. List every `manual:` item not already confirmed at a milestone gate, and offer to walk the user through them one at a time.
 5. If a test or acceptance criterion fails, or the user rejects a manual check, stop: write an `issue` entry and invoke `project-plan` in update mode to add a fix step. `project-build` brings the cycle back here.
 6. Wait for the user's go-ahead. On the go-ahead, mark the last milestone `✅ gate passed <YYYY-MM-DD>` in the plan INDEX; it's committed with the wrap.
 
@@ -54,7 +54,7 @@ Decisions that stand lists current entries only: skip anything superseded.
 
 Project memory holds what is true now for this repo. The history of how it got there stays in `docs/archive/`, in the cycle that recorded it. Sort each cycle entry without asking:
 
-- **Promote:** a decision that still stands and constrains future work, a discovery that matters beyond this cycle, a pivot that changes a project-level entry.
+- **Promote:** a decision that still stands and constrains future work, a discovery that matters beyond this cycle, a pivot that changes a project-level entry, an issue still open that outlives the cycle.
 - **Archive only:** everything else, such as detail that mattered only inside this cycle, superseded entries and fixed issues.
 - **Cycle pins:** a standing rule for this repo goes under `## Pinned` in `docs/memory/INDEX.md`; a rule for this cycle only is archived. Ask only when a pin could be either.
 

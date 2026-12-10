@@ -6,6 +6,7 @@
 - The workflow writes nothing outside the repo. Setup no longer creates `~/.agents/memory/` or adds a line to `~/.claude/CLAUDE.md`. The one exception is moving old Claude Code auto-memory entries into project memory, with your approval.
 - Upgrading: nothing is deleted. Your `~/.agents/memory/` folder and the import line in `~/.claude/CLAUDE.md` stay until you remove them.
 - The skills no longer assume one agent. They say "invoke the skill" where they said `/project-time`, hand off through whatever skill mechanism the agent has, read the `AGENTS.md` block themselves when the agent didn't load it, and run parallel steps only where sub-agents and worktrees exist.
+- Rules that used to sit in the author's general memory are now in the skills: open issues in one `issues.md` reviewed at every gate, a name next to every ID, what "build straight through" means at gates, a hands-on run and static checks in the build, worktrees that start from the cycle branch, and a recommended challenge round.
 - When a sandbox refuses a commit, the workflow stops and tells you what to allow.
 - The `AGENTS.md` block is at v6. Setup upgrades a v5 block in place.
 - Tested with the scenario suite on Claude Code, and with one real session on Codex (block upgrade, a refused commit, one build step). Other agents are expected to work from their docs and are not tested.

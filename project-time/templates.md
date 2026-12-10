@@ -33,6 +33,8 @@ Entries go in area files by topic, each area listed in one line in the INDEX:
     <the fact>
     **Why:** <reason; rejected options>
 
+An issue that isn't fixed on the spot goes in one cycle area file, `issues.md`, one entry each. It is reviewed at every gate, where a fixed one gets `Fixed: <date> · <how>` appended. At wrap the ones still open go to the recap and, if they outlive the cycle, to project memory.
+
 NN is the highest number in the cycle plus one, pins included. Never delete a cycle entry. A pivot adds a new entry marked `Supersedes <id>` and appends `Superseded by <id>` to the old one. If the old one is in project memory, add `- <old> → <new> · <one line>` under `## Overrides` in the cycle INDEX instead.
 
 **Flowing up.** At wrap, the cycle entries that still matter are promoted to project memory, which keeps only what is true now: a promoted entry replaces the one it changes, and the history stays in `docs/archive/`. Project memory is merged and compacted as entries arrive, so it stays small.
@@ -40,6 +42,10 @@ NN is the highest number in the cycle plus one, pins included. Never delete a cy
 **Claude Code auto-memory is off** in this repo (`.claude/settings.json`): what is worth keeping about this repo goes to one of the two levels.
 
 **Commits.** The workflow commits at setup, cycle start, gates, each finished build step, spec amendments, plan updates, parallel-run start and record, interim recaps, and wrap, each with only the files that step touched. Messages start with `<slug>:` or `<slug> step NN:`. Never push, and never merge a feature branch into the default branch. If a commit is refused (a sandbox that keeps `.git` read-only), stop and tell the user: resuming relies on the commits.
+
+**Names with IDs.** In a message to the user, never a bare step, milestone or memory ID: pair it with its name, as in `step 05 (guide fit guard)`.
+
+**Straight through.** When the user says to build without stopping, that is the yes at every gate, Gate 0 included. Still run each gate's checks and its hands-on run, take your recommended option where you would have asked, and at the end list those choices and anything that would widen the scope.
 
 **Sub-agents** never write under `docs/`. They report back; the main agent records.
 
