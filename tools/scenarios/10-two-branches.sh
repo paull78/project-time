@@ -21,7 +21,6 @@ finish_cycle() { # slug
 }
 
 from_snapshot wrapped
-protect_lessons
 start_cycle json-out "add a --json flag that prints the result as a JSON object."
 start_cycle makefile "add a Makefile whose test target runs the unit tests."
 finish_cycle json-out

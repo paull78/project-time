@@ -5,7 +5,7 @@ source "$(dirname "$0")/lib.sh"
 new_scratch
 turn "/project-time new project, slug wordfreq. I'll describe it when you ask."
 
-assert_grep AGENTS.md '<!-- project-time:start v5 -->'
+assert_grep AGENTS.md '<!-- project-time:start v6 -->'
 # Headless claude -p refuses writes to .claude/settings.json whatever the allow rules,
 # so accept the setting handed to the user instead (checked by hand, see README).
 if ! grep -qE '"autoMemoryEnabled": *false' .claude/settings.json 2>/dev/null; then
@@ -21,6 +21,7 @@ assert_grep docs/current/spec.md 'Branch: main'
 assert_file docs/current/memory/INDEX.md
 assert_commit '^project-time: setup'
 assert_commit '^wordfreq: start cycle'
+assert_outside_untouched
 [ "$(git branch --show-current)" = main ] || fail "blank repo should stay on main"
 pass "setup"
 

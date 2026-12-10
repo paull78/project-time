@@ -7,10 +7,7 @@ SCENARIOS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILLS_REPO="$(cd "$SCENARIOS/../.." && pwd)"
 WORKFLOW_SKILLS=(project-time project-spec project-plan project-build project-wrap)
 SNAPSHOTS="${SCENARIO_SNAPSHOTS:-$HOME/.cache/project-workflow-snapshots}"
-GENERAL="$HOME/.agents/memory"
-LESSONS="$GENERAL/lessons.md"
-USER_CLAUDE_MD="$HOME/.claude/CLAUDE.md"
-OLD_LESSONS="$HOME/.claude/project-lessons.md"
+OUTSIDE=("$HOME/.agents/memory" "$HOME/.claude/CLAUDE.md")
 TOOLS=(Read Write Edit Glob Grep Skill Agent
   "Bash(git:*)" "Bash(mkdir:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(mv:*)" "Bash(cp:*)"
   "Bash(python3:*)" "Bash(test:*)" "Bash(grep:*)" "Bash(find:*)" "Bash(wc:*)"
@@ -24,7 +21,7 @@ SAID=""
 ACCEPT="I'll take your recommendation."
 ACCEPT_OK="Yes, OK. I'll take your recommendation."
 FINISH_SPEC="I'll take your recommendation. If you think the spec covers everything: it's done, skip the challenge round, and I approve it."
-AUTOPILOT="Yes. Take your recommendation. Whatever you are asking me to approve (outline, spec, plan, gate, consolidation) is approved; use sequential mode; manual checks are confirmed; to bring the branch up to date, merge the default branch into it; never merge the feature branch into the default branch, I do that myself; no lessons to promote; pins are done with."
+AUTOPILOT="Yes. Take your recommendation. Whatever you are asking me to approve (outline, spec, plan, gate, consolidation) is approved; use sequential mode; manual checks are confirmed; to bring the branch up to date, merge the default branch into it; never merge the feature branch into the default branch, I do that myself; pins are done with."
 
 # Which Claude Code runs the scenarios: the first `claude` on PATH. Checked once per script.
 echo "claude: $(command -v claude) $(claude --version 2>/dev/null | head -1)"
@@ -144,20 +141,17 @@ milestone_block() { awk -v n="$1" '/^## /{p = ($2 == "Milestone" && $3 == n)} p'
 # The full test command from the plan index header.
 test_cmd() { sed -nE 's/.*Test: `([^`]+)`.*/\1/p' docs/current/plan/INDEX.md | head -1; }
 
-# Keep the real general memory (~/.agents/memory/), ~/.claude/CLAUDE.md and the old
-# ~/.claude/project-lessons.md out of the tests' reach: setup and wrap write them.
-# Every scenario sources this file, so every run is protected.
-GENERAL_BACKUP="$(mktemp -d)"
-for p in "$GENERAL" "$USER_CLAUDE_MD" "$OLD_LESSONS"; do
-  [ -e "$p" ] && cp -R "$p" "$GENERAL_BACKUP/$(basename "$p")"
-done
-restore_general() {
-  for p in "$GENERAL" "$USER_CLAUDE_MD" "$OLD_LESSONS"; do
-    rm -rf "$p"
-    [ -e "$GENERAL_BACKUP/$(basename "$p")" ] && cp -R "$GENERAL_BACKUP/$(basename "$p")" "$p"
+# The workflow writes nothing outside the repo. Fingerprint the two places older versions
+# wrote to (the old general memory and the user's CLAUDE.md) when a script starts, and
+# check them again with assert_outside_untouched.
+outside_print() {
+  for p in "${OUTSIDE[@]}"; do
+    if [ -d "$p" ]; then (cd "$p" && find . -type f -exec shasum {} + | sort)
+    elif [ -f "$p" ]; then shasum < "$p"
+    else echo "missing"; fi
   done
-  return 0
 }
-trap restore_general EXIT
-# Kept for older scenario scripts; the protection above already runs.
-protect_lessons() { :; }
+OUTSIDE_BEFORE="$(outside_print)"
+assert_outside_untouched() {
+  [ "$(outside_print)" = "$OUTSIDE_BEFORE" ] || fail "the run changed ${OUTSIDE[*]}"
+}

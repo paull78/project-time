@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0 · 2026-12-10
+
+- Memory has two levels, cycle and project, both inside the repo. The machine-wide general level (`~/.agents/memory/`) is gone: sandboxed agents couldn't write to it, and only Claude Code was set up to read it. The wrap now lists the takeaways that hold beyond the repo and leaves them to you and your agent's own memory.
+- The workflow writes nothing outside the repo. Setup no longer creates `~/.agents/memory/` or adds a line to `~/.claude/CLAUDE.md`. The one exception is moving old Claude Code auto-memory entries into project memory, with your approval.
+- Upgrading: nothing is deleted. Your `~/.agents/memory/` folder and the import line in `~/.claude/CLAUDE.md` stay until you remove them.
+- The skills no longer assume one agent. They say "invoke the skill" where they said `/project-time`, hand off through whatever skill mechanism the agent has, read the `AGENTS.md` block themselves when the agent didn't load it, and run parallel steps only where sub-agents and worktrees exist.
+- When a sandbox refuses a commit, the workflow stops and tells you what to allow.
+- The `AGENTS.md` block is at v6. Setup upgrades a v5 block in place.
+- Tested with the scenario suite on Claude Code, and with one real session on Codex (block upgrade, a refused commit, one build step). Other agents are expected to work from their docs and are not tested.
+
 ## 1.1.1 · 2026-11-02
 
 - The spec's challenge round can test a design against the repo's own architecture or a principle the user names, as well as the `knowledge-*` lenses. It takes the opposing side and stays on a point until the answer is clear.

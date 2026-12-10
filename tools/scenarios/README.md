@@ -24,7 +24,7 @@ Runs are slow and cost tokens: each `turn` is a full `claude -p` call. Run them 
 
 The skills are linked into each scratch repo's `.claude/skills/`, and every `claude -p` call runs with `--setting-sources project,local`, so the scenarios test the working copy even when the same skills are installed in `~/.claude/skills/` (an installed skill would otherwise win). The cost: your user-level settings and plugins don't load during scenarios.
 
-Every scenario backs up the general memory (`~/.agents/memory/`), `~/.claude/CLAUDE.md` and the old `~/.claude/project-lessons.md`, and restores them on exit, because setup and wrap write there.
+The workflow writes nothing outside the repo. `01-setup.sh` and `08-wrap.sh` check it: they fail if the run changed `~/.agents/memory/` (where versions before 2.0 kept a third memory level) or `~/.claude/CLAUDE.md`. Don't run them while another session is writing to either.
 
 ## Manual check: compaction
 
@@ -39,7 +39,3 @@ Every scenario backs up the general memory (`~/.agents/memory/`), `~/.claude/CLA
 ## Manual check: auto-memory off
 
 Headless runs can't write `.claude/settings.json`, so `01-setup.sh` accepts the setting handed to the user instead. In an interactive session in a fresh empty git repo, run `/project-time`, accept the permission prompt for `.claude/settings.json`, and check that the file holds `"autoMemoryEnabled": false` and is part of the `project-time: setup` commit.
-
-## Manual check: general memory
-
-A headless run may be refused writes outside the repo, so `08-wrap.sh` can pass without touching `~/.agents/memory/`. In an interactive session on a copy of the `at-final-gate` snapshot, back up `~/.agents/memory/`, run `/project-time`, approve the gate, accept any permission prompt, and check that the wrap asks nothing more, adds at most one line to `lessons.md`, and, if the file was over about 30 lines, compacts it after saving `lessons.md.bak`. Restore the folder afterwards.

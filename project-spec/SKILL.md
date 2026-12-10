@@ -1,19 +1,19 @@
 ---
 name: project-spec
-description: Run the specification interview for a project-time cycle, one question at a time until the user says the spec is done, writing docs/current/spec.md as it goes, with an optional challenge round and an approval gate. Also amends an approved spec during the build. Use when /project-time hands off to it, or the user wants to write, resume, reopen or change the spec of the current project or feature.
+description: Run the specification interview for a project-time cycle, one question at a time until the user says the spec is done, writing docs/current/spec.md as it goes, with an optional challenge round and an approval gate. Also amends an approved spec during the build. Use when project-time hands off to it, or the user wants to write, resume, reopen or change the spec of the current project or feature.
 ---
 
 # Project Spec
 
 Turns what the user has in mind into `docs/current/spec.md`: what gets built, what doesn't, and how we'll know it works. Memory holds the why.
 
-Follow the conventions in the project-time block of `AGENTS.md` (layout, memory entries, commits). If `docs/current/spec.md` doesn't exist, invoke `project-time` instead: it creates the cycle.
+Follow the conventions in the project-time block of `AGENTS.md` (layout, memory entries, commits). Read that block now if it isn't in your context: some agents don't load `AGENTS.md` on their own. If `docs/current/spec.md` doesn't exist, invoke `project-time` instead: it creates the cycle.
 
 **Modes.** Spec `Status: draft` → interview, new or resumed. Spec `Status: approved` and the user wants a change → amend mode (last section).
 
 ## 1. Before the first question
 
-- Read the spec header (`Type:`), the whole spec if resuming, the three memory indexes (general, project, cycle) and the general area files that relate to the work, lessons included. Apply what's relevant, and say so when a general entry shapes a recommendation.
+- Read the spec header (`Type:`), the whole spec if resuming, the two memory indexes (project, cycle) and the area files that relate to the work. Apply what's relevant, and say so when a memory entry shapes a recommendation.
 - If the repo has code: read `docs/memory/overview.md`, then explore the parts of the codebase the work touches. Never ask what the repo already answers.
 - **Resuming:** say in two lines where things stand, then continue from the first item under Open questions. If Open questions is `- none`, go to section 3.
 - **New:** ask the user to describe the project or feature in their own words, unless they already have.

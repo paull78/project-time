@@ -55,7 +55,7 @@ the repo, and gives the agent a process that keeps them up to date.
 - **Decisions keep their reasons.** Each decision is recorded with the why and
   the options rejected. A pivot supersedes the old entry and leaves it in place,
   so you can still read the first decision and what changed it. At wrap, what
-  holds beyond the feature moves up to [project or general memory](#memory).
+  holds beyond the feature moves up to [project memory](#memory).
 
 ## When to use it
 
@@ -98,27 +98,28 @@ docs/
 
 ## Memory
 
-project-time keeps three levels of memory, from the most specific to the most
-general. **Cycle** memory, in `docs/current/memory/`, belongs to the feature
-being built on this branch: the agent writes down a decision, a discovery, a
-pivot or an issue the moment it happens. **Project** memory, in `docs/memory/`,
-holds what is true now for the whole repo and lives in git with the code. It
-changes only when a cycle wraps, which promotes the cycle entries that still
-matter, replaces the entries they change and rewrites a one-page overview; the
-history stays in `docs/archive/`. **General** memory, in `~/.agents/memory/`,
-sits outside any repo and is read in every project: facts about you, your
-tools, and lessons from finished cycles. Only a big lesson that is general, proven
-and undisputed gets there, so most cycles add nothing, and the wrap tells you
-what it added. Both levels are merged and compacted as they grow. Every session
-reads the index of all three, and where they disagree the more specific level
-wins.
+project-time keeps two levels of memory, both inside the repo. **Cycle** memory,
+in `docs/current/memory/`, belongs to the feature being built on this branch:
+the agent writes down a decision, a discovery, a pivot or an issue the moment it
+happens. **Project** memory, in `docs/memory/`, holds what is true now for the
+whole repo and lives in git with the code. It changes only when a cycle wraps,
+which promotes the cycle entries that still matter, replaces the entries they
+change and rewrites a one-page overview; the history stays in `docs/archive/`.
+Project memory is merged and compacted as it grows. Every session reads the
+index of both, and where they disagree the cycle wins.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/memory-dark.svg">
-    <img alt="Three levels of memory. General, in ~/.agents/memory/, covers every project on this machine. Project, in docs/memory/, covers this repo. Cycle, in docs/current/memory/, covers the feature on this branch. At wrap, entries move up one level; where levels disagree, the more specific wins." src="docs/memory-light.svg" width="860">
+    <img alt="Two levels of memory. Project, in docs/memory/, covers this repo. Cycle, in docs/current/memory/, covers the feature on this branch. At wrap, the entries that still matter move up to project memory; where the two disagree, the cycle wins." src="docs/memory-light.svg" width="860">
   </picture>
 </p>
+
+The workflow keeps nothing outside the repo. What holds in every project, such
+as your preferences or a lesson that isn't about this codebase, belongs to your
+agent's own memory or global instructions (`~/.claude/CLAUDE.md`,
+`~/.codex/AGENTS.md` and so on). The wrap ends by listing the takeaways of that
+kind, and what you do with them is up to you.
 
 ## See an example
 
@@ -126,7 +127,7 @@ wins.
 floor-plan editor, based on a real one and simplified to fit on a few screens.
 One feature is built in five steps, and a change of mind at the final gate
 supersedes a decision from the spec. The example's README follows that change
-through the spec, the plan and the memory, and shows sample entries at all three
+through the spec, the plan and the memory, and shows sample entries at both
 memory levels.
 
 <p align="center">
@@ -137,31 +138,47 @@ memory levels.
 
 | Skill | Owns |
 |---|---|
-| [project-time](./project-time) | Entry point. Sets the repo up on first run (`docs/`, the `AGENTS.md` block, the general memory, auto-memory off) and routes to the phase that owns the current state. |
+| [project-time](./project-time) | Entry point. Sets the repo up on first run (`docs/`, the `AGENTS.md` block, Claude Code auto-memory off) and routes to the phase that owns the current state. |
 | [project-spec](./project-spec) | The interview, the spec, Gate 0, and amend mode for changing an approved spec mid-build. |
 | [project-plan](./project-plan) | Milestones, step files, parallel-safe groups, Gate 1, and update mode after a pivot. |
 | [project-build](./project-build) | The step loop: resume, tests first, verify, memory checkpoint, commit. Milestone gates and parallel runs. |
-| [project-wrap](./project-wrap) | Final gate, then runs on its own: recap, compact project memory, rare general lessons, archive. Also writes interim recaps. |
+| [project-wrap](./project-wrap) | Final gate, then runs on its own: recap, compact project memory, archive. Also writes interim recaps. |
 
 ## Support
 
-| Agent | Status |
-| --- | --- |
-| Claude Code | Supported. Phases hand off through the Skill tool, so they survive compaction. |
-| Codex | Supported. Type `$project-time`. Reads the `AGENTS.md` block; phases hand off by reading the next skill's `SKILL.md`. |
-| Cursor, Gemini CLI, GitHub Copilot, OpenCode | The installer sets them up; not tested yet. |
+The skills follow the [Agent Skills](https://agentskills.io) format, read and
+write only inside the repo, and don't rely on one agent's tools. An agent needs
+to load `SKILL.md` skills, read the repo's `AGENTS.md`, and run git.
+
+| Agent | Start it with | Status |
+| --- | --- | --- |
+| Claude Code | `/project-time` | Tested with the scenario suite. Phases hand off through the Skill tool, so they survive compaction. |
+| Codex | `$project-time` | Tested: a real session upgraded the block, built one step and committed it. |
+| oh-my-pi (`omp`), Pi | `/skill:project-time` | Expected to work from their docs; not tested. They read `~/.agents/skills/` and the repo's `AGENTS.md`. |
+| OpenCode | name the skill: "use the project-time skill" | Expected to work from its docs; not tested. |
+| Antigravity (app and `agy`), Copilot CLI | `/project-time` | Expected to work from their docs; not tested. |
+| Gemini CLI | name the skill: "use the project-time skill" | Expected to work from its docs; not tested. It doesn't load `AGENTS.md` on its own, so the skills read the block themselves. |
+| Cursor | | The installer sets it up; not tested. |
+
+Phases hand off through the agent's skill tool where it has one (in Claude Code
+this survives compaction), and otherwise by reading the next skill's `SKILL.md`.
+Parallel steps need sub-agents in git worktrees; without them the steps run one
+by one.
 
 Needs git (the workflow offers `git init` if the folder isn't a repo) and Node,
 for `npx`.
 
-Codex's default `workspace-write` sandbox keeps `.git` read-only, so the
-workflow can't commit. Add the repo's `.git` folder to the writable roots, for
-example in `~/.codex/config.toml`:
+The workflow commits at every step, so the agent must be able to write to
+`.git`. Codex's default `workspace-write` sandbox keeps it read-only. Add the
+repo's `.git` folder to the writable roots, for example in
+`~/.codex/config.toml`:
 
 ```toml
 [sandbox_workspace_write]
 writable_roots = ["/path/to/your/repo/.git"]
 ```
+
+If a commit is refused, the workflow stops and says so.
 
 ## Install
 
@@ -174,8 +191,11 @@ npx skills add paull78/project-time --skill '*' --global
 To install for several agents from one shared copy:
 
 ```bash
-npx skills add paull78/project-time --skill '*' -g -y --agent claude-code codex
+npx skills add paull78/project-time --skill '*' -g -y --agent claude-code codex antigravity
 ```
+
+The `codex` entry installs into `~/.agents/skills/`, which Pi, oh-my-pi and
+several other agents also read.
 
 Then, in any repo:
 
@@ -183,7 +203,8 @@ Then, in any repo:
 /project-time
 ```
 
-In Codex, type `$project-time` instead.
+In Codex, type `$project-time` instead; the [support table](#support) lists the
+other agents.
 
 The first run sets the repo up and starts a cycle. Later runs continue it.
 
@@ -195,16 +216,20 @@ In the repo, committed as `project-time: setup`:
 - `docs/memory/` with an index and an empty overview;
 - `"autoMemoryEnabled": false` in `.claude/settings.json`. If Claude Code's
   auto-memory folder for this repo already holds entries, setup shows them,
-  proposes a home for each in the three levels, and empties the folder once you
-  approve.
-
-Outside the repo, never committed:
-
-- `~/.agents/memory/INDEX.md`, the general memory, created if missing;
-- the line `@~/.agents/memory/INDEX.md` in `~/.claude/CLAUDE.md`, so Claude Code
-  reads the general memory in every session.
+  proposes moving each to project memory or dropping it, and empties the folder
+  once you approve. This is the only thing the workflow touches outside the
+  repo, and only in Claude Code.
 
 The workflow commits on your branch as it goes, and never pushes or merges.
+
+### Upgrading from 1.x
+
+Version 2 drops the third, machine-wide memory level (`~/.agents/memory/`). The
+next run in a repo rewrites its `AGENTS.md` block and stops reading and writing
+that folder. Nothing is deleted: the folder and the `@~/.agents/memory/INDEX.md`
+line in `~/.claude/CLAUDE.md` stay as they are, so Claude Code keeps reading
+what's there until you remove the line. Keep the folder as your own notes, move
+what you want into your agent's global instructions, or delete it.
 
 ## Works well with
 

@@ -1,13 +1,13 @@
 ---
 name: project-plan
-description: Turn an approved project-time spec into a plan that survives context resets, with milestones as vertical slices, one self-contained file per step with tests first and a verify command, explicit dependencies and parallel-safe groups, and a gate at every milestone. Also updates the plan after a pivot. Use when /project-time hands off to it, or the user wants to plan, re-plan or change the plan of the current cycle.
+description: Turn an approved project-time spec into a plan that survives context resets, with milestones as vertical slices, one self-contained file per step with tests first and a verify command, explicit dependencies and parallel-safe groups, and a gate at every milestone. Also updates the plan after a pivot. Use when project-time hands off to it, or the user wants to plan, re-plan or change the plan of the current cycle.
 ---
 
 # Project Plan
 
 Writes `docs/current/plan/`: an `INDEX.md` progress board and one file per step. A fresh session, or a sub-agent, must be able to pick up any step from its file alone.
 
-Follow the conventions in the project-time block of `AGENTS.md`. If `docs/current/spec.md` is missing, invoke `project-time`.
+Follow the conventions in the project-time block of `AGENTS.md`. Read that block now if it isn't in your context: some agents don't load `AGENTS.md` on their own. If `docs/current/spec.md` is missing, invoke `project-time`.
 
 **Modes.** No plan, or plan `Status: draft` → new plan. Plan `Status: approved` → update mode (last section).
 
@@ -15,7 +15,7 @@ Follow the conventions in the project-time block of `AGENTS.md`. If `docs/curren
 
 ## 1. Read
 
-The spec, the three memory indexes (general, project, cycle) and the area files relevant to the work at every level, general lessons included, and the codebase layout. If `plan/INDEX.md` exists as a draft, resume from it.
+The spec, the two memory indexes (project, cycle) and the area files relevant to the work at both levels, and the codebase layout. If `plan/INDEX.md` exists as a draft, resume from it.
 
 ## 2. Milestone outline
 

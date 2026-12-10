@@ -1,19 +1,19 @@
 ---
 name: project-build
-description: Execute the current project-time plan step by step, tests first, verified with real output, recording memory, marking progress on disk and committing each step, stopping at milestone gates, resuming cleanly after a context reset, and running parallel steps in git worktrees when the plan allows. Use when /project-time hands off to it, or the user wants to continue building, resume after a reset, run the next step, or run a gate.
+description: Execute the current project-time plan step by step, tests first, verified with real output, recording memory, marking progress on disk and committing each step, stopping at milestone gates, resuming cleanly after a context reset, and running parallel steps in git worktrees when the plan allows. Use when project-time hands off to it, or the user wants to continue building, resume after a reset, run the next step, or run a gate.
 ---
 
 # Project Build
 
 Works through `docs/current/plan/` one step at a time. The disk is the source of truth: progress is written before and after every step, so a reset at any moment loses at most the conversation.
 
-Follow the conventions in the project-time block of `AGENTS.md`. If the plan is missing, invoke `project-time`.
+Follow the conventions in the project-time block of `AGENTS.md`. Read that block now if it isn't in your context: some agents don't load `AGENTS.md` on their own. If the plan is missing, invoke `project-time`.
 
 **Precondition.** The plan should be `Status: approved`. If it isn't, say so and ask. If the user insists, write a `decision` entry recording that Gate 1 was skipped and why, and set the plan to `Status: approved`.
 
 ## 1. Resume
 
-Read `plan/INDEX.md` and the three memory indexes (general, project, cycle) with their pinned items. Compare the spec's `Branch:` with the current branch; if they differ, invoke `project-time`. Then reconcile three sources:
+Read `plan/INDEX.md` and the two memory indexes (project, cycle) with their pinned items. Compare the spec's `Branch:` with the current branch; if they differ, invoke `project-time`. Then reconcile three sources:
 
 - the **INDEX**: `Current:`, the marks, Last stop;
 - **git log**: `git log --oneline --grep '^<slug> step [0-9]'`;
@@ -59,10 +59,10 @@ The last milestone has no gate here: when its last step is done, set `Current: w
 
 ## 5. Parallel mode
 
-When the INDEX mode is `parallel where possible` and the next steps are marked `∥` with all their needs done, orchestrate instead of doing them yourself. If the user asked for sequential this time, or sub-agents with worktree isolation aren't available, run them one by one.
+When the INDEX mode is `parallel where possible` and the next steps are marked `∥` with all their needs done, orchestrate instead of doing them yourself. If the user asked for sequential this time, or your agent can't run sub-agents each in its own git worktree, run them one by one.
 
 1. Mark each step in the group `[~]`, set `Current: steps NN, MM (parallel, in progress)`, and commit the INDEX as `<slug>: start steps NN, MM (parallel)`.
-2. Dispatch one sub-agent per step, each in its own git worktree (the Agent tool with worktree isolation), all in one message, with the prompt below.
+2. Dispatch one sub-agent per step, each in its own git worktree (in Claude Code, the Agent tool with worktree isolation; elsewhere, your agent's sub-agent tool, with a worktree you create by `git worktree add` if it doesn't make one), all started together, with the prompt below.
 3. When all have reported, merge each finished branch in step order. Resolve a trivial conflict. For a non-trivial one, abort that merge, remove its worktree and branch, set the step back to `[ ]` with a note in Last stop, and run it sequentially afterwards.
 4. Run the full test command on the merged result.
 5. Record memory from each report's candidates, after checking they hold. Mark done steps `[x]` and blocked ones `[!]` with an issue entry. Commit as `<slug>: record steps NN, MM`.
