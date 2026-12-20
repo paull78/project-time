@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 · 2026-12-10
+## 2.0.0 · 2026-12-20
 
 - Memory has two levels, cycle and project, both inside the repo. The machine-wide general level (`~/.agents/memory/`) is gone: sandboxed agents couldn't write to it, and only Claude Code was set up to read it. The wrap now lists the takeaways that hold beyond the repo and leaves them to you and your agent's own memory.
 - The workflow writes nothing outside the repo. Setup no longer creates `~/.agents/memory/` or adds a line to `~/.claude/CLAUDE.md`. The one exception is moving old Claude Code auto-memory entries into project memory, with your approval.
